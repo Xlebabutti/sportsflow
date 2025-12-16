@@ -4,9 +4,11 @@ import { AppService } from './app.service';
 import { GoogleSheetsModule } from './google-sheets/google-sheets.module';
 import googleSheetsConfig from './config/google-sheets.config';
 import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './shared/prisma';
 
 @Module({
   imports: [
+    PrismaModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [googleSheetsConfig],
