@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: sport
+  version: 0.0.1
+servers:
+  - url: http://localhost:4321
+tags:
+  - name: sport
+
+paths:
+  /sport:
+    get:
+      operationId: getSports
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        200:
+          $ref: "#/components/responses/SportsList"
+
+  /sport/{sportSlug}:
+    get:
+      operationId: getSportDetails
+      parameters:
+        - $ref: "#/components/parameters/SportSlug"
+      responses:
+        200:
+          $ref: "#/components/responses/SportDetails"
+
+components:
+  responses:
+    SportsList:
+      description: Успешный ответ со списком видов спорта
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SportList"
+    SportDetails:
+      description: Успешный ответ с детальной информацией о виде спорта
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Sport"
+  
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Количество записей для возврата (максимум 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      required: false
+    
+    SportSlug:
+      name: sportSlug
+      in: path
+      description: Уникальный идентификатор вида спорта
+      required: true
+      schema:
+        type: string
+        example: "football"
+   schemas:
+    Sport:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+        - isActive
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: "Футбол"
+        slug:
+          type: string
+          example: "football"
+        description:
+          type: string
+          example: "Командный вид спорта с мячом"
+        isActive:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SportList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sport"
+        pagination:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            limit:
+              type: integer
+              example: 20
+            offset:
+              type: integer
+              example: 0

@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String  @id @default(cuid())
+  email     String  @unique
+  username  String?
+}
+
+enum SportType {
+  BASKETBALL
+  VOLLEYBALL
+  TENNIS
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  PAUSED
+  FINISHED
+  CANCELED
+}
+
+model Sport {
+  id            String  @id @default(cuid())
+  type          SportType  @unique
+  name          String
+  description   String?
+  matches       Match[]
+}
+
+model Match {
+  id            String      @id @default(cuid())
+  discipline    SportType
+  status        MatchStatus @default(SCHEDULED)
+  timeRemaining Int         @default(600)
+  isRunning     Boolean     @default(false)
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  sports Sport[]
+}

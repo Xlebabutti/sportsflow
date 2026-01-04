@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info:
+  title: sport
+  version: 0.0.1
+servers:
+  - url: http://localhost:4321
+tags:
+  - name: sport
+
+paths:
+  /sport:
+    get:
+      operationId: getSports
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        200:
+          $ref: "#/components/responses/SportsList"
+
+  /sport/{sportSlug}:
+    get:
+      operationId: getSportDetails
+      parameters:
+        - $ref: "#/components/parameters/SportSlug"
+      responses:
+        200:
+          $ref: "#/components/responses/SportDetails"
+
+components:
+  responses:
+    SportsList:
+      description: Успешный ответ со списком видов спорта
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SportList"
+    SportDetails:
+  parameters:
+  schemas:

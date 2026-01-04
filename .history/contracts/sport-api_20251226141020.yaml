@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: sport
+  version: 0.0.1
+servers:
+  - url: http://localhost:4321
+tags:
+  - name: sport
+
+paths:
+  /sport:
+    get:
+      operationId: getSports
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        200:
+          $ref: "#/components/responses/SportsList"
+
+  /project/{projectSlug}:
+    get:
+      operationId: getProjectDetails
+      parameters:
+        - $ref: "#/components/parameters/ProjectSlug"
+      responses:
+        200:
+          $ref: "#/components/responses/ProjectDetails"

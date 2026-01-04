@@ -1,0 +1,28 @@
+version: "3"
+
+services:
+  main-db:
+    image: postgres
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    volumes:
+      - main-db:/var/lib/postgresql/data
+    createbuckets:
+    image: minio/mc
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 10;
+      /usr/bin/mc alias set myminio http://minio:9000 minio minio123;
+      /usr/bin/mc mb myminio/images;
+      /usr/bin/mc anonymous set public myminio/images;
+      exit 0;
+      "
+
+volumes:
+  main-db:

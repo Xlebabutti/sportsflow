@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String  @id @default(cuid())
+  email     String  @unique
+}
+
+enum SportType {
+  BASKETBALL
+  WRESTLING
+  VOLLEYBALL
+  FOOTBALL
+  TENNIS
+}

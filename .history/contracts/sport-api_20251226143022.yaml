@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: Sport API
+  description: API для работы с видами спорта
+  version: 0.0.1
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:4321
+    description: Development server
+
+tags:
+  - name: sport
+    description: Операции со спортом
+
+paths:
+  /sport:
+    get:
+      tags:
+        - sport
+      summary: Получить список видов спорта
+      description: Возвращает пагинированный список видов спорта
+      operationId: listSports
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        200:
+          $ref: "#/components/responses/SportsList"
+        400:
+          $ref: "#/components/responses/BadRequest"
+        500:
+          $ref: "#/components/responses/InternalServerError"
+
+  /sport/{sportSlug}:
+    get:
+      tags:
+        - sport
+      summary: Получить детальную информацию о виде спорта
+      description: Возвращает детальную информацию о конкретном виде спорта
+      operationId: retrieveSport
+      parameters:
+        - $ref: "#/components/parameters/SportSlug"
+      responses:
+        200:
+          $ref: "#/components/responses/SportDetails"
+        404:
+          $ref: "#/components/responses/NotFound"
+        500:
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  responses:
+    SportsList:
+      description: Успешный ответ со списком видов спорта
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SportList"
+          
+    SportDetails:
+      description: Успешный ответ с детальной информацией о виде спорта
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Sport"
+            
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: "VALIDATION_ERROR"
+              message: "Некорректные параметры запроса"
+              
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: "NOT_FOUND"
+              message: "Вид спорта не найден"
+              
+    InternalServerError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: "INTERNAL_SERVER_ERROR"
+              message: "Произошла внутренняя ошибка"
+  
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Количество записей для возврата (максимум 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      required: false
+      
+    Offset:
+      name: offset
+      in: query
+      description: Смещение для пагинации
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+      required: false
+    
+    SportSlug:
+      name: sportSlug
+      in: path
+      description: Уникальный идентификатор вида спорта
+      required: true
+      schema:
+        type: string
+        example: "football"
+        
+  schemas:
+    Sport:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+        - isActive
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: "Футбол"
+        slug:
+          type: string
+          example: "football"
+        description:
+          type: string
+          example: "Командный вид спорта с мячом"
+        isActive:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-10-05T14:48:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2023-10-05T14:48:00.000Z"
+
+    SportList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sport"
+        pagination:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            limit:
+              type: integer
+              example: 20
+            offset:
+              type: integer
+              example: 0
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: "ERROR_CODE"
+            message:
+              type: string
+              example: "Сообщение об ошибке"
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
